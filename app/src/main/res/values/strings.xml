@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CiveMusic</string>
+    <string name="hint_search">搜索歌曲 / 歌手</string>
+    <string name="btn_search">搜索</string>
+    <string name="btn_settings">设置</string>
+    <string name="empty_list">搜索一首歌开始播放吧</string>
+    <string name="now_playing">正在播放</string>
+    <string name="btn_play">播放</string>
+    <string name="btn_pause">暂停</string>
+    <string name="btn_prev">上一首</string>
+    <string name="btn_next">下一首</string>
+    <string name="btn_download">下载</string>
+    <string name="no_lyric">这首歌没有歌词</string>
+    <string name="loading_lyric">加载歌词中…</string>
+</resources>

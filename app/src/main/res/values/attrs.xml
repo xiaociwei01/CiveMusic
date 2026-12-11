@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="c_bg" format="color" />
+    <attr name="c_card" format="color" />
+    <attr name="c_card2" format="color" />
+    <attr name="c_text" format="color" />
+    <attr name="c_muted" format="color" />
+    <attr name="c_accent" format="color" />
+    <attr name="c_accent2" format="color" />
+    <attr name="c_border" format="color" />
+    <attr name="c_glass" format="color" />
+    <attr name="c_icon_bg" format="color" />
+    <attr name="c_bar_bg" format="color" />
+    <attr name="c_lyric_dim" format="color" />
+    <attr name="c_lyric_active" format="color" />
+</resources>

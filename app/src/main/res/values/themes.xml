@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppThemeDark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="c_bg">@color/dark_bg</item>
+        <item name="c_card">@color/dark_card</item>
+        <item name="c_card2">@color/dark_card2</item>
+        <item name="c_text">@color/dark_text</item>
+        <item name="c_muted">@color/dark_muted</item>
+        <item name="c_accent">@color/dark_accent</item>
+        <item name="c_accent2">@color/dark_accent2</item>
+        <item name="c_border">@color/dark_border</item>
+        <item name="c_glass">@color/dark_glass</item>
+        <item name="c_icon_bg">@color/dark_icon_bg</item>
+        <item name="c_bar_bg">@color/dark_bar_bg</item>
+        <item name="c_lyric_dim">@color/dark_lyric_dim</item>
+        <item name="c_lyric_active">@color/dark_lyric_active</item>
+        <item name="android:windowBackground">@color/dark_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/dark_bg</item>
+        <item name="android:navigationBarColor">@color/dark_bg</item>
+        <item name="android:colorAccent">@color/dark_accent</item>
+    </style>
+
+    <style name="AppThemeMenu" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="c_bg">@color/dark_bg</item>
+        <item name="c_card">@color/dark_card</item>
+        <item name="c_card2">@color/dark_card2</item>
+        <item name="c_text">@color/dark_text</item>
+        <item name="c_muted">@color/dark_muted</item>
+        <item name="c_accent">@color/dark_accent</item>
+        <item name="c_accent2">@color/dark_accent2</item>
+        <item name="c_border">@color/dark_border</item>
+        <item name="c_glass">@color/dark_glass</item>
+        <item name="c_icon_bg">@color/dark_icon_bg</item>
+        <item name="c_bar_bg">@color/dark_bar_bg</item>
+        <item name="c_lyric_dim">@color/dark_lyric_dim</item>
+        <item name="c_lyric_active">@color/dark_lyric_active</item>
+    </style>
+
+    <style name="AppThemeMenuLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="c_bg">@color/light_bg</item>
+        <item name="c_card">@color/light_card</item>
+        <item name="c_card2">@color/light_card2</item>
+        <item name="c_text">@color/light_text</item>
+        <item name="c_muted">@color/light_muted</item>
+        <item name="c_accent">@color/light_accent</item>
+        <item name="c_accent2">@color/light_accent2</item>
+        <item name="c_border">@color/light_border</item>
+        <item name="c_glass">@color/light_glass</item>
+        <item name="c_icon_bg">@color/light_icon_bg</item>
+        <item name="c_bar_bg">@color/light_bar_bg</item>
+        <item name="c_lyric_dim">@color/light_lyric_dim</item>
+        <item name="c_lyric_active">@color/light_lyric_active</item>
+    </style>
+
+    <style name="AppThemeLight" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="c_bg">@color/light_bg</item>
+        <item name="c_card">@color/light_card</item>
+        <item name="c_card2">@color/light_card2</item>
+        <item name="c_text">@color/light_text</item>
+        <item name="c_muted">@color/light_muted</item>
+        <item name="c_accent">@color/light_accent</item>
+        <item name="c_accent2">@color/light_accent2</item>
+        <item name="c_border">@color/light_border</item>
+        <item name="c_glass">@color/light_glass</item>
+        <item name="c_icon_bg">@color/light_icon_bg</item>
+        <item name="c_bar_bg">@color/light_bar_bg</item>
+        <item name="c_lyric_dim">@color/light_lyric_dim</item>
+        <item name="c_lyric_active">@color/light_lyric_active</item>
+        <item name="android:windowBackground">@color/light_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">@color/light_bg</item>
+        <item name="android:navigationBarColor">@color/light_bg</item>
+        <item name="android:colorAccent">@color/light_accent</item>
+    </style>
+</resources>
