@@ -32,15 +32,43 @@ jobs:
       - name: 构建 debug 包
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
+      - name: 重命名为 CiveMusic-版本号.apk
+        run: |
+          set -e
+          mkdir -p out
+          VER="${GITHUB_REF_NAME#v}"
+          if [ -z "$VER" ] || [ "$VER" = "main" ]; then
+            VER="dev"
+          fi
+          cp app/build/outputs/apk/debug/app-debug.apk "out/CiveMusic-${VER}.apk"
+          ls -la out/
+
       - name: 上传 APK
         uses: actions/upload-artifact@v4
         with:
-          name: civemusic-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: civemusic-apk
+          path: out/*.apk
           if-no-files-found: error
 
       - name: 创建 Release 并上传 APK
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: app/build/outputs/apk/debug/*.apk
+          name: CiveMusic ${{ github.ref_name }}
+          body: |
+            ## 🎵 CiveMusic ${{ github.ref_name }}
+
+            ### 更新内容
+            - **通知栏**：系统媒体卡 + 小米超级岛（澎湃 OS 4）
+            - **播放**：直链过期自动恢复、快速切歌两行信息不再错配
+            - **底栏**：与播放页/通知栏状态实时同步
+            - **后台**：前台服务保活，切后台不中断
+            - **图标**：白底声波图标 + 状态栏图标
+            - **关于页**：微信同款结构（功能介绍 / 版本更新 / GitHub / MIT）
+
+            ### 安装
+            下载下方 `CiveMusic-*.apk` 覆盖安装即可（签名一致，不会丢数据）。
+
+            ### 热更新
+            主题色、欢迎语、关于页文案由服务器 `/app/config.json` 下发，无需重装。
+          files: out/*.apk
