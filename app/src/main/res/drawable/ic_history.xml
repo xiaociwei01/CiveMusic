@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 时钟 + 逆时针箭头（历史） -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13,3a9,9 0 0 0 -9,9H1l3.89,3.89 0.07,0.14L9,12H6a7,7 0 1 1 7,7 7,7 0 0 1 -4.9,-2.03l-1.42,1.42A9,9 0 1 0 13,3z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,7v6l5.25,3.15 1,-1.64 -4.25,-2.51V7z" />
+</vector>

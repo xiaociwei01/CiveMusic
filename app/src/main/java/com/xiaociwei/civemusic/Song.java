@@ -16,7 +16,21 @@ public class Song {
     public String path = "";
 
     public String subtitle() {
-        return album == null || album.isEmpty() ? artist : (artist + " · " + album);
+        String a = cleanName(album);
+        return a.isEmpty() ? cleanName(artist) : (cleanName(artist) + " · " + a);
+    }
+
+    /** 清洗 JSON 串形式的字段（旧导入数据兜底） */
+    static String cleanName(String raw) {
+        if (raw == null || raw.isEmpty()) return "";
+        if (!raw.startsWith("{")) return raw;
+        try {
+            return new org.json.JSONObject(raw).optString("name");
+        } catch (Exception e) {
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("\"name\"\\s*:\\s*\"([^\"]*)\"").matcher(raw);
+            return m.find() ? m.group(1) : raw;
+        }
     }
 
     public JSONObject toJson() {
@@ -42,10 +56,15 @@ public class Song {
         s.name = o.optString("name", "");
         s.artist = o.optString("artist", "");
         s.album = o.optString("album", "");
-        s.picId = o.optString("picId", s.id);
-        s.urlId = o.optString("urlId", s.id);
-        s.lyricId = o.optString("lyricId", s.id);
-        s.source = o.optString("source", "netease");
+        // optString 的默认值只在 key 缺失时生效，老数据里是空串，必须显式兜底
+        s.picId = o.optString("picId", "");
+        if (s.picId.isEmpty()) s.picId = s.id;
+        s.urlId = o.optString("urlId", "");
+        if (s.urlId.isEmpty()) s.urlId = s.id;
+        s.lyricId = o.optString("lyricId", "");
+        if (s.lyricId.isEmpty()) s.lyricId = s.id;
+        s.source = o.optString("source", "");
+        if (s.source.isEmpty()) s.source = "netease";
         s.path = o.optString("path", "");
         return s;
     }

@@ -42,11 +42,47 @@ public class MusicDb extends SQLiteOpenHelper {
                 "album_id TEXT PRIMARY KEY, name TEXT, artist TEXT, cover TEXT, size INTEGER, added_at INTEGER)");
         db.execSQL("CREATE TABLE IF NOT EXISTS offline (" +
                 "song_id TEXT PRIMARY KEY, song_json TEXT, file_path TEXT, added_at INTEGER)");
+        db.execSQL("CREATE TABLE IF NOT EXISTS play_history (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, song_id TEXT UNIQUE, song_json TEXT, ts INTEGER)");
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_history_ts ON play_history(ts DESC)");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // 简单升级策略：保留数据，不删表
+        // 简单升级策略：保留数据，不删表；补建新表
+        onCreate(db);
+    }
+
+    /** 记录一次播放（保留最近 1000 条） */
+    public void addPlayHistory(Song s) {
+        try {
+            SQLiteDatabase db = getWritableDatabase();
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("song_id", s.id);
+            v.put("song_json", s.toJson().toString());
+            v.put("ts", System.currentTimeMillis());
+            db.insertWithOnConflict("play_history", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+            db.execSQL("DELETE FROM play_history WHERE id NOT IN (SELECT id FROM play_history ORDER BY ts DESC LIMIT 1000)");
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** 播放历史（最近 N 首） */
+    public List<Song> listPlayHistory(int limit) {
+        List<Song> out = new ArrayList<>();
+        try {
+            SQLiteDatabase db = getReadableDatabase();
+            Cursor c = db.rawQuery("SELECT song_json FROM play_history ORDER BY ts DESC LIMIT " + limit, null);
+            while (c.moveToNext()) {
+                try {
+                    out.add(Song.fromJson(new org.json.JSONObject(c.getString(0))));
+                } catch (Exception ignored) {
+                }
+            }
+            c.close();
+        } catch (Exception ignored) {
+        }
+        return out;
     }
 
     // ---------------- 收藏 ----------------

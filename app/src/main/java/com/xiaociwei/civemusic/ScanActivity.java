@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 本地音乐扫描：自动（全量）/ 手动选择文件或文件夹 */
-public class ScanActivity extends Activity implements SongAdapter.Listener {
+public class ScanActivity extends BaseActivity implements SongAdapter.Listener {
 
     private static final int REQ_FILES = 1001;
     private static final int REQ_FOLDER = 1002;

@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 歌单列表：创建 / 打开 / 删除 */
-public class PlaylistsActivity extends Activity {
+public class PlaylistsActivity extends BaseActivity {
 
     private final List<MusicDb.Playlist> playlists = new ArrayList<>();
     private PlaylistAdapter adapter;
@@ -60,15 +60,15 @@ public class PlaylistsActivity extends Activity {
     }
 
     private void showCreateDialog() {
-        AlertDialog.Builder b = new AlertDialog.Builder(this);
-        b.setTitle("新建歌单");
+        RoundedDialog dlg = new RoundedDialog(this);
+        dlg.setTitle("新建歌单");
         View v = LayoutInflater.from(this).inflate(R.layout.dialog_playlist, null);
         final EditText name = v.findViewById(R.id.editPlaylistName);
         final EditText desc = v.findViewById(R.id.editPlaylistDesc);
-        b.setView(v);
-        b.setPositiveButton("创建", new DialogInterface.OnClickListener() {
+        dlg.setContentView(v);
+        dlg.setButtons("创建", new View.OnClickListener() {
             @Override
-            public void onClick(DialogInterface dialog, int which) {
+            public void onClick(View view) {
                 String n = name.getText().toString().trim();
                 if (n.isEmpty()) {
                     Toast.makeText(PlaylistsActivity.this, "名称不能为空", Toast.LENGTH_SHORT).show();
@@ -78,9 +78,8 @@ public class PlaylistsActivity extends Activity {
                 reload();
                 Toast.makeText(PlaylistsActivity.this, "歌单已创建", Toast.LENGTH_SHORT).show();
             }
-        });
-        b.setNegativeButton("取消", null);
-        b.show();
+        }, "取消", null);
+        dlg.show();
     }
 
     private class PlaylistAdapter extends BaseAdapter {
@@ -121,18 +120,14 @@ public class PlaylistsActivity extends Activity {
             v.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
                 public boolean onLongClick(View view) {
-                    new AlertDialog.Builder(PlaylistsActivity.this)
-                            .setTitle("删除歌单")
-                            .setMessage("确定删除《" + p.name + "》吗？")
-                            .setPositiveButton("删除", new DialogInterface.OnClickListener() {
+                    RoundedDialog.confirm(PlaylistsActivity.this, "删除歌单",
+                            "确定删除《" + p.name + "》吗？", "删除", new Runnable() {
                                 @Override
-                                public void onClick(DialogInterface d, int w) {
+                                public void run() {
                                     MusicDb.get(PlaylistsActivity.this).deletePlaylist(p.id);
                                     reload();
                                 }
-                            })
-                            .setNegativeButton("取消", null)
-                            .show();
+                            }, "取消");
                     return true;
                 }
             });

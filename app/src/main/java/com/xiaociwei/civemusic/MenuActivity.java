@@ -6,7 +6,7 @@ import android.os.Bundle;
 import android.view.View;
 
 /** 左侧抽屉菜单：收藏 / 专辑 / 扫描本地音乐 / 设置 / 关于 */
-public class MenuActivity extends Activity {
+public class MenuActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle state) {

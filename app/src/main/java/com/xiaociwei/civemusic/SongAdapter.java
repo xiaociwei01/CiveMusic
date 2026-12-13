@@ -30,7 +30,22 @@ public class SongAdapter extends BaseAdapter {
     private final List<Song> songs;
     private final Listener listener;
     private final LruCache<String, Bitmap> cache = new LruCache<>(60);
+    private int playingPos = -1;
     private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+
+    /** 刷新数据（队列页用） */
+    public void update(List<Song> newSongs) {
+        songs.clear();
+        songs.addAll(newSongs);
+        notifyDataSetChanged();
+    }
+
+    /** 设置当前播放位置（队列页高亮） */
+    public void setPlayingPos(int pos) {
+        if (playingPos == pos) return;
+        playingPos = pos;
+        notifyDataSetChanged();
+    }
 
     public SongAdapter(Context ctx, List<Song> songs, Listener listener) {
         this.ctx = ctx;
@@ -61,11 +76,18 @@ public class SongAdapter extends BaseAdapter {
         }
         final Song s = songs.get(position);
         ((TextView) v.findViewById(R.id.txtIdx)).setText(String.valueOf(position + 1));
-        ((TextView) v.findViewById(R.id.txtTitle)).setText(s.name);
+        TextView nameTv = v.findViewById(R.id.txtTitle);
+        boolean isPlaying = position == playingPos;
+        nameTv.setText(isPlaying ? "▶ " + s.name : s.name);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        ctx.getTheme().resolveAttribute(isPlaying ? R.attr.c_accent : R.attr.c_text, tv, true);
+        nameTv.setTextColor(tv.data);
         ((TextView) v.findViewById(R.id.txtSub)).setText(s.subtitle());
 
         final ImageView cover = v.findViewById(R.id.imgCover);
-        cover.setImageBitmap(null);
+        // 先显示占位（防止复用行显示上一首的图导致错位），加载完成后替换
+        cover.setImageResource(R.drawable.bg_round_small);
+        cover.setTag(s.id);
         loadCover(s, cover);
 
         // 整行可点：点歌曲名/封面/行空白处都直接播放
@@ -104,31 +126,7 @@ public class SongAdapter extends BaseAdapter {
     }
 
     private void loadCover(final Song s, final ImageView iv) {
-        final String key = s.picId;
-        Bitmap cached = cache.get(key);
-        if (cached != null) {
-            iv.setImageBitmap(cached);
-            return;
-        }
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    String url = Api.getPicUrl(ctx, s);
-                    if (url == null || url.isEmpty()) return;
-                    byte[] data = Api.getBytes(url);
-                    final Bitmap bmp = BitmapFactory.decodeByteArray(data, 0, data.length);
-                    if (bmp == null) return;
-                    cache.put(key, bmp);
-                    main.post(new Runnable() {
-                        @Override
-                        public void run() {
-                            if (s.picId.equals(key)) iv.setImageBitmap(bmp);
-                        }
-                    });
-                } catch (Exception ignored) {
-                }
-            }
-        }).start();
+        // 统一走 CoverCache：内存在 → 磁盘 → 网络，收藏/歌单反复进出不重下
+        CoverCache.load(ctx, s, iv, s.id);
     }
 }

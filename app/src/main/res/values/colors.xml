@@ -9,7 +9,7 @@
     <color name="dark_accent">#7C5CFF</color>
     <color name="dark_accent2">#4D6BFE</color>
     <color name="dark_border">#14FFFFFF</color>
-    <color name="dark_glass">#EB1E1E2A</color>
+    <color name="dark_glass">#CC1E1E2A</color>
     <color name="dark_icon_bg">#14FFFFFF</color>
     <color name="dark_bar_bg">#24FFFFFF</color>
     <color name="dark_lyric_dim">#52F2F2F7</color>
@@ -24,7 +24,7 @@
     <color name="light_accent">#4D6BFE</color>
     <color name="light_accent2">#7C5CFF</color>
     <color name="light_border">#14000000</color>
-    <color name="light_glass">#EBFFFFFF</color>
+    <color name="light_glass">#CCFFFFFF</color>
     <color name="light_icon_bg">#0D000000</color>
     <color name="light_bar_bg">#1F000000</color>
     <color name="light_lyric_dim">#52000000</color>

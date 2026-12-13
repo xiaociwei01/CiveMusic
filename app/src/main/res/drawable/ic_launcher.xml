@@ -4,11 +4,9 @@
     android:height="192dp"
     android:viewportWidth="192"
     android:viewportHeight="192">
-    <!-- 深色底 -->
     <path
-        android:fillColor="#0E0E14"
+        android:fillColor="#FFFFFF"
         android:pathData="M0,0h192v192h-192z" />
-    <!-- 声波竖条（紫色系渐变，圆角，垂直居中） -->
     <path
         android:fillColor="#5A3BFF"
         android:pathData="M126,84 a6,6 0 0 1 12,0 v24 a6,6 0 0 1 -12,0 z" />

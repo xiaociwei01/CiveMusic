@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sheetPreview"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_horizontal"
+    android:background="@drawable/bg_sheet_top"
+    android:elevation="24dp"
+    android:visibility="gone"
+    android:paddingTop="52dp">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:background="?attr/c_border" />
+
+    <ImageView
+        android:id="@+id/previewCover"
+        android:layout_width="230dp"
+        android:layout_height="230dp"
+        android:layout_marginTop="38dp"
+        android:scaleType="centerCrop"
+        android:clipToOutline="true"
+        android:background="@drawable/bg_round" />
+
+    <TextView
+        android:id="@+id/previewTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="26dp"
+        android:gravity="center"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="?attr/c_text"
+        android:textSize="19sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/previewArtist"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textColor="?attr/c_muted"
+        android:textSize="13sp" />
+
+    <!-- 进度条：拖拽时淡入，模拟真实播放页长出来 -->
+    <LinearLayout
+        android:id="@+id/previewControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="34dp"
+        android:orientation="vertical"
+        android:paddingStart="34dp"
+        android:paddingEnd="34dp">
+
+        <ProgressBar
+            android:id="@+id/previewProgress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="1000" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <ImageButton
+                android:id="@+id/previewPrev"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:src="@drawable/ic_prev"
+                android:tint="?attr/c_text"
+                android:background="@android:color/transparent"
+                android:contentDescription="上一首" />
+
+            <ImageButton
+                android:id="@+id/previewPlay"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_marginStart="28dp"
+                android:layout_marginEnd="28dp"
+                android:src="@drawable/ic_pause"
+                android:tint="?attr/c_text"
+                android:background="@drawable/bg_circle_small"
+                android:contentDescription="播放" />
+
+            <ImageButton
+                android:id="@+id/previewNext"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:src="@drawable/ic_next"
+                android:tint="?attr/c_text"
+                android:background="@android:color/transparent"
+                android:contentDescription="下一首" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

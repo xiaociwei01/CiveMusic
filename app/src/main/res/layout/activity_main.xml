@@ -5,7 +5,7 @@
     android:background="?attr/c_bg"
     android:fitsSystemWindows="true">
 
-    <!-- 主内容（抽屉打开时整体右移） -->
+    <!-- 内容区：列表全屏（内容从悬浮栏下面滚过） -->
     <LinearLayout
         android:id="@+id/mainContent"
         android:layout_width="match_parent"
@@ -13,87 +13,9 @@
         android:orientation="vertical"
         android:background="?attr/c_bg">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="8dp">
-
-            <ImageButton
-                android:id="@+id/btnMenu"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:src="@drawable/ic_menu"
-                android:tint="?attr/c_text"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="菜单" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:text="Cive"
-                android:textColor="?attr/c_text"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Music"
-                android:textColor="?attr/c_accent"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/editQuery"
-                android:layout_width="0dp"
-                android:layout_height="40dp"
-                android:layout_weight="1"
-                android:layout_marginStart="10dp"
-                android:hint="@string/hint_search"
-                android:textColorHint="?attr/c_muted"
-                android:textColor="?attr/c_text"
-                android:textSize="14sp"
-                android:background="@drawable/bg_search_pill"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:singleLine="true"
-                android:inputType="text" />
-
-            <Button
-                android:id="@+id/btnSearch"
-                android:layout_width="wrap_content"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:minWidth="64dp"
-                android:paddingStart="18dp"
-                android:paddingEnd="18dp"
-                android:text="@string/btn_search"
-                android:textColor="#FFFFFF"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                android:background="@drawable/bg_accent_pill" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/txtHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="6dp"
-            android:textColor="?attr/c_muted"
-            android:textSize="12sp" />
-
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+            android:layout_height="match_parent">
 
             <ListView
                 android:id="@+id/listSongs"
@@ -103,6 +25,8 @@
                 android:dividerHeight="0dp"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
+                android:paddingTop="76dp"
+                android:paddingBottom="110dp"
                 android:clipToPadding="false"
                 android:scrollbars="none" />
 
@@ -115,73 +39,203 @@
                 android:textColor="?attr/c_muted"
                 android:textSize="14sp" />
         </FrameLayout>
+    </LinearLayout>
+
+    <!-- 悬浮顶栏（站点同款透明胶囊） -->
+    <LinearLayout
+        android:id="@+id/topbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@drawable/bg_glass_bar"
+        android:elevation="4dp"
+        android:paddingStart="14dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="9dp">
+
+        <ImageButton
+            android:id="@+id/btnMenu"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@drawable/ic_menu"
+            android:tint="?attr/c_text"
+            android:background="@drawable/bg_circle_small"
+            android:contentDescription="菜单" />
 
         <LinearLayout
-            android:id="@+id/miniBar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cive"
+                android:textColor="?attr/c_text"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Music"
+                android:textColor="?attr/c_accent"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- 搜索框（独立外框） -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1.35"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_search_pill"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp">
+
+            <EditText
+                android:id="@+id/editQuery"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:hint="@string/hint_search"
+                android:textColorHint="?attr/c_muted"
+                android:textColor="?attr/c_text"
+                android:textSize="13sp"
+                android:background="@android:color/transparent"
+                android:singleLine="true"
+                android:inputType="text" />
+        </LinearLayout>
+
+        <!-- 搜索键（独立，挪出外框） -->
+        <Button
+            android:id="@+id/btnSearch"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="8dp"
+            android:minWidth="56dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:text="@string/btn_search"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_accent_pill" />
+    </LinearLayout>
+
+    <!-- 悬浮底栏（站点同款玻璃 + 悬空） -->
+    <LinearLayout
+        android:id="@+id/miniBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="10dp"
+        android:orientation="vertical"
+        android:background="@drawable/bg_mini"
+        android:elevation="14dp"
+        android:visibility="gone">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="10dp"
-            android:orientation="vertical"
-            android:background="@drawable/bg_mini"
-            android:elevation="12dp"
-            android:visibility="gone">
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="12dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="9dp"
+            android:paddingBottom="9dp">
+
+            <ImageView
+                android:id="@+id/miniCover"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_round_small"
+                android:scaleType="centerCrop" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="10dp"
-                android:paddingBottom="10dp">
+                android:layout_weight="1"
+                android:layout_marginStart="12dp"
+                android:orientation="vertical">
 
-                <ImageView
-                    android:id="@+id/miniCover"
-                    android:layout_width="42dp"
-                    android:layout_height="42dp"
-                    android:background="@drawable/bg_round_small"
-                    android:scaleType="centerCrop" />
-
-                <LinearLayout
-                    android:layout_width="0dp"
+                <TextView
+                    android:id="@+id/miniTitle"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="12dp"
-                    android:orientation="vertical">
+                    android:textColor="?attr/c_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:singleLine="true"
+                    android:ellipsize="end" />
 
-                    <TextView
-                        android:id="@+id/miniTitle"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textColor="?attr/c_text"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        android:singleLine="true"
-                        android:ellipsize="end" />
-
-                    <TextView
-                        android:id="@+id/miniArtist"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:textColor="?attr/c_muted"
-                        android:textSize="11.5sp"
-                        android:singleLine="true"
-                        android:ellipsize="end" />
-                </LinearLayout>
-
-                <ImageButton
-                    android:id="@+id/miniPlay"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:src="@drawable/ic_pause"
-                    android:tint="?attr/c_text"
-                    android:background="@drawable/bg_circle_small"
-                    android:contentDescription="@string/btn_play" />
+                <TextView
+                    android:id="@+id/miniArtist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:textColor="?attr/c_muted"
+                    android:textSize="11.5sp"
+                    android:singleLine="true"
+                    android:ellipsize="end" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/miniMode"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_repeat"
+                android:tint="?attr/c_muted"
+                android:background="@android:color/transparent"
+                android:contentDescription="播放顺序" />
+
+            <ImageButton
+                android:id="@+id/miniPrev"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:src="@drawable/ic_prev"
+                android:tint="?attr/c_muted"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/btn_prev" />
+
+            <ImageButton
+                android:id="@+id/miniPlay"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="2dp"
+                android:src="@drawable/ic_pause"
+                android:tint="?attr/c_text"
+                android:background="@drawable/bg_circle_small"
+                android:contentDescription="@string/btn_play" />
+
+            <ImageButton
+                android:id="@+id/miniNext"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:src="@drawable/ic_next"
+                android:tint="?attr/c_muted"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/btn_next" />
+
+            <ImageButton
+                android:id="@+id/miniQueue"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_list"
+                android:tint="?attr/c_muted"
+                android:background="@android:color/transparent"
+                android:contentDescription="播放列表" />
         </LinearLayout>
     </LinearLayout>
 
@@ -204,6 +258,18 @@
         android:paddingEnd="14dp"
         android:paddingTop="40dp"
         android:translationX="-280dp">
+
+        <!-- 顶部占位：代码里把高度撑开，让整块内容落到屏幕中偏下的位置 -->
+        <View
+            android:id="@+id/menuTopSpace"
+            android:layout_width="match_parent"
+            android:layout_height="0dp" />
+
+        <LinearLayout
+            android:id="@+id/menuBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <TextView
             android:layout_width="match_parent"
@@ -272,6 +338,31 @@
                     android:textColor="?attr/c_text"
                     android:textSize="15sp" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/menuHistory"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="14dp">
+
+                <ImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:padding="6dp"
+                    android:src="@drawable/ic_history"
+                    android:tint="?attr/c_accent"
+                    android:background="@drawable/bg_circle_small" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:text="播放历史"
+                    android:textColor="?attr/c_text"
+                    android:textSize="15sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
@@ -332,6 +423,7 @@
                     android:textColor="?attr/c_text"
                     android:textSize="15sp" />
             </LinearLayout>
+        </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

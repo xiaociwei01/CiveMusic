@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 收藏：单曲 / 专辑 两个 Tab */
-public class FavoritesActivity extends Activity
+public class FavoritesActivity extends BaseActivity
         implements SongAdapter.Listener, AlbumRowAdapter.Listener {
 
     private final List<Song> songs = new ArrayList<>();
@@ -119,17 +119,15 @@ public class FavoritesActivity extends Activity
                                 Toast.makeText(FavoritesActivity.this, "专辑里没有歌曲", Toast.LENGTH_SHORT).show();
                                 return;
                             }
-                            new AlertDialog.Builder(FavoritesActivity.this)
-                                    .setTitle(album.name + "（" + list.size() + " 首）")
-                                    .setItems(names, new DialogInterface.OnClickListener() {
+                            RoundedDialog.list(FavoritesActivity.this,
+                                    album.name + "（" + list.size() + " 首）", names,
+                                    new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             PlayerManager.get().play(list.get(which), list, which);
                                             startActivity(new Intent(FavoritesActivity.this, PlayerActivity.class));
                                         }
-                                    })
-                                    .setNegativeButton("取消", null)
-                                    .show();
+                                    }).show();
                         }
                     });
                 } catch (final Exception e) {

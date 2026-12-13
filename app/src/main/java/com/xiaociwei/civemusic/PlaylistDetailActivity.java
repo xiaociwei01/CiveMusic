@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 歌单详情：歌曲列表 + 播放 */
-public class PlaylistDetailActivity extends Activity implements SongAdapter.Listener {
+public class PlaylistDetailActivity extends BaseActivity implements SongAdapter.Listener {
 
     private long playlistId;
     private final List<Song> songs = new ArrayList<>();

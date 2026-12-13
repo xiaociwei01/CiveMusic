@@ -19,33 +19,30 @@ public class PlaylistPicker {
             names[i] = playlists.get(i).name + "（" + playlists.get(i).count + " 首）";
         }
         names[playlists.size()] = "＋ 新建歌单并加入";
-        new AlertDialog.Builder(act)
-                .setTitle("收藏到歌单")
-                .setItems(names, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        if (which == playlists.size()) {
-                            createAndAdd(act, song);
-                            return;
-                        }
-                        MusicDb.get(act).addToPlaylist(playlists.get(which).id, song);
-                        Toast.makeText(act, "已加入《" + playlists.get(which).name + "》",
-                                Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .show();
+        RoundedDialog.list(act, "收藏到歌单", names, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                if (which == playlists.size()) {
+                    createAndAdd(act, song);
+                    return;
+                }
+                MusicDb.get(act).addToPlaylist(playlists.get(which).id, song);
+                Toast.makeText(act, "已加入《" + playlists.get(which).name + "》",
+                        Toast.LENGTH_SHORT).show();
+            }
+        }).show();
     }
 
     private static void createAndAdd(final Activity act, final Song song) {
-        AlertDialog.Builder b = new AlertDialog.Builder(act);
-        b.setTitle("新建歌单并加入");
+        RoundedDialog dlg = new RoundedDialog(act);
+        dlg.setTitle("新建歌单并加入");
         View v = android.view.LayoutInflater.from(act).inflate(R.layout.dialog_playlist, null);
         final EditText name = v.findViewById(R.id.editPlaylistName);
         final EditText desc = v.findViewById(R.id.editPlaylistDesc);
-        b.setView(v);
-        b.setPositiveButton("创建", new DialogInterface.OnClickListener() {
+        dlg.setContentView(v);
+        dlg.setButtons("创建", new View.OnClickListener() {
             @Override
-            public void onClick(DialogInterface dialog, int which) {
+            public void onClick(View view) {
                 String n = name.getText().toString().trim();
                 if (n.isEmpty()) {
                     Toast.makeText(act, "名称不能为空", Toast.LENGTH_SHORT).show();
@@ -55,8 +52,7 @@ public class PlaylistPicker {
                 MusicDb.get(act).addToPlaylist(id, song);
                 Toast.makeText(act, "已加入《" + n + "》", Toast.LENGTH_SHORT).show();
             }
-        });
-        b.setNegativeButton("取消", null);
-        b.show();
+        }, "取消", null);
+        dlg.show();
     }
 }

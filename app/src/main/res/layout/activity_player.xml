@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/c_bg">
+
+    <!-- 播放页背景：封面极淡垫底（浅色风格，与网页一致） -->
+    <ImageView
+        android:id="@+id/coverBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:alpha="0.22" />
+
+    <LinearLayout
+    android:id="@+id/playerContent"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="?attr/c_bg"
-    android:fitsSystemWindows="true"
     android:paddingStart="20dp"
     android:paddingEnd="20dp"
     android:paddingTop="14dp"
@@ -215,5 +227,21 @@
             android:tint="?attr/c_text"
             android:background="@drawable/bg_circle_small"
             android:contentDescription="@string/btn_next" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/btnQueue"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:src="@drawable/ic_list"
+            android:tint="?attr/c_text"
+            android:background="@drawable/bg_circle_small"
+            android:contentDescription="播放列表" />
     </LinearLayout>
 </LinearLayout>
+</FrameLayout>
+

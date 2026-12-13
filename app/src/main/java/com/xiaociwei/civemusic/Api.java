@@ -39,9 +39,19 @@ public class Api {
 
     /** 搜索歌曲 */
     public static List<Song> search(Context ctx, String query) throws Exception {
+        return parseSearch(searchRaw(ctx, query));
+    }
+
+    /** 只负责把原始 JSON 抓回来，给缓存用 */
+    public static String searchRaw(Context ctx, String query) throws Exception {
         String url = baseUrl(ctx) + "/api.php?types=search&source=netease&name="
-                + URLEncoder.encode(query, "UTF-8") + "&count=100";
-        String body = get(url);
+                + URLEncoder.encode(query, "UTF-8") + "&count="
+                + Math.max(10, Math.min(200, Config.loadCached(ctx).searchCount));
+        return get(url);
+    }
+
+    /** 把 searchRaw 的原文解析成结果 */
+    public static List<Song> parseSearch(String body) throws Exception {
         List<Song> out = new ArrayList<>();
         JSONArray arr = new JSONArray(body);
         for (int i = 0; i < arr.length(); i++) {
@@ -167,6 +177,62 @@ public class Api {
     }
 
     /** 热更新配置 */
+    /** 网易云歌单（Meting playlist 接口） */
+    public static List<Song> getPlaylist(Context ctx, String playlistId) throws Exception {
+        String url = baseUrl(ctx) + "/api.php?types=playlist&source=netease&id="
+                + java.net.URLEncoder.encode(playlistId, "UTF-8");
+        String body = get(url);
+        JSONObject root = new JSONObject(body);
+        List<Song> out = new ArrayList<>();
+        JSONObject pl = root.optJSONObject("playlist");
+        if (pl == null) pl = root.optJSONObject("result"); // 网易云 playlist/detail 格式
+        JSONArray tracks = null;
+        if (pl != null) tracks = pl.optJSONArray("tracks");
+        if (tracks == null) tracks = root.optJSONArray("tracks");
+        if (tracks == null) return out;
+        for (int i = 0; i < tracks.length(); i++) {
+            JSONObject t = tracks.optJSONObject(i);
+            if (t == null) continue;
+            Song s = new Song();
+            s.id = String.valueOf(t.opt("id"));
+            s.name = t.optString("name");
+            s.artist = parseArtist(t.opt("ar") != null ? t.opt("ar") : t.opt("artists"));
+            // 专辑：兼容 JSONObject / JSON 字符串 / 纯文本
+            String albumName = "";
+            Object alObj = t.opt("al");
+            if (alObj instanceof JSONObject) {
+                albumName = ((JSONObject) alObj).optString("name");
+            } else if (alObj instanceof String) {
+                String raw = (String) alObj;
+                try {
+                    albumName = new JSONObject(raw).optString("name");
+                } catch (Exception e) {
+                    albumName = extractJsonName(raw);
+                }
+                if (albumName.isEmpty()) albumName = extractJsonName(raw);
+            }
+            if (albumName.isEmpty()) albumName = t.optString("album");
+            s.album = albumName;
+            s.picId = s.id;
+            s.urlId = s.id;
+            s.lyricId = s.id;
+            s.source = "netease";
+            out.add(s);
+        }
+        return out;
+    }
+
+    /** 从 JSON 字符串里提取 "name" 字段（兜底） */
+    private static String extractJsonName(String raw) {
+        try {
+            java.util.regex.Matcher m = java.util.regex.Pattern
+                    .compile("\"name\"\\s*:\\s*\"([^\"]*)\"").matcher(raw);
+            if (m.find()) return m.group(1);
+        } catch (Exception ignored) {
+        }
+        return raw;
+    }
+
     public static JSONObject getConfig(Context ctx) throws Exception {
         return new JSONObject(get(baseUrl(ctx) + "/app/config.json"));
     }

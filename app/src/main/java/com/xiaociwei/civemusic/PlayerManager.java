@@ -56,6 +56,7 @@ public class PlayerManager {
     private static final int NOTIFY_ID = 1001;
 
     private MediaSession mediaSession;
+    private android.app.Notification lastNotification;
 
     private MediaPlayer player;
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -65,9 +66,20 @@ public class PlayerManager {
     private int index = -1;
     private Song song;
     private boolean prepared = false;
+    private boolean loading = false;
     private int restoredPos = 0;
+    private int playToken = 0;
     private int mode = MODE_ALL;
-    private Listener listener;
+    private final java.util.List<Listener> listeners =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private void notifyStateChanged() {
+        for (Listener l : listeners) l.onStateChanged();
+    }
+
+    private void notifyProgress(int pos, int dur) {
+        for (Listener l : listeners) l.onProgress(pos, dur);
+    }
 
     // 通知栏：实时歌词 + 封面
     private final java.util.List<long[]> lrcTimes = new java.util.ArrayList<>();
@@ -90,12 +102,13 @@ public class PlayerManager {
                     pos = player.getCurrentPosition();
                 } catch (Exception ignored) {
                 }
-                if (listener != null) listener.onProgress(pos, dur);
+                notifyProgress(pos, dur);
                 notifTickCounter++;
                 if (notifTickCounter % 2 == 0) updateSessionState();
                 String line = currentLyric(pos);
                 if (!line.equals(notifLyric)) {
                     notifLyric = line;
+                    updateSessionState();   // 第二行歌词靠 metadata 刷新，必须同步
                     updateNotification();
                 } else if (notifTickCounter % 4 == 0) {
                     updateNotification();
@@ -109,13 +122,30 @@ public class PlayerManager {
         tickHandler.postDelayed(tick, 500);
     }
 
+    public void addListener(Listener l) {
+        if (l != null && !listeners.contains(l)) listeners.add(l);
+    }
+
+    public void removeListener(Listener l) {
+        listeners.remove(l);
+    }
+
     public void setListener(Listener l) {
-        this.listener = l;
+        listeners.clear();
+        if (l != null) listeners.add(l);
         if (l != null) l.onStateChanged();
     }
 
     public Song current() {
         return song;
+    }
+
+    public java.util.List<Song> getList() {
+        return new java.util.ArrayList<>(list);
+    }
+
+    public int getIndex() {
+        return index;
     }
 
     public int getMode() {
@@ -124,13 +154,40 @@ public class PlayerManager {
 
     public void setMode(int m) {
         mode = m;
+        persistMode();
         updateNotification();
+        notifyStateChanged();
     }
 
     public int cycleMode() {
         mode = (mode + 1) % 3;
+        persistMode();
         updateNotification();
+        notifyStateChanged();
         return mode;
+    }
+
+    /** 启动时把上次的播放模式读回来（单曲循环/随机 之类的选择跟着走） */
+    public void loadMode(Context ctx) {
+        if (ctx == null) return;
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE);
+            int m = sp.getInt("mode", mode);
+            if (m < 0 || m > MODE_SHUFFLE) m = MODE_ALL;
+            mode = m;
+            notifyStateChanged();
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void persistMode() {
+        try {
+            Context ctx = ContextHolder.ctx;
+            if (ctx == null) return;
+            ctx.getSharedPreferences(STATE_PREFS, Context.MODE_PRIVATE)
+                    .edit().putInt("mode", mode).apply();
+        } catch (Exception ignored) {
+        }
     }
 
     public boolean isPlaying() {
@@ -162,6 +219,15 @@ public class PlayerManager {
         return prepared;
     }
 
+    public android.app.Notification getLastNotification() {
+        return lastNotification;
+    }
+
+    /** 是否正在加载音频（用户刚点播，等直链中） */
+    public boolean isLoading() {
+        return loading;
+    }
+
     public boolean isFavorite() {
         if (song == null || ContextHolder.ctx == null) return false;
         try {
@@ -180,17 +246,24 @@ public class PlayerManager {
             db.addFavorite(song);
         }
         updateNotification();
-        if (listener != null) listener.onStateChanged();
+        notifyStateChanged();
     }
 
     /** 播放指定歌曲（列表内切换） */
     public void play(final Song s, List<Song> newList, int idx) {
+        final int token = ++playToken;
         this.song = s;
         if (newList != null) {
             this.list = new ArrayList<>(newList);
             this.index = idx;
         }
+        // 记录播放历史
+        try {
+            if (ContextHolder.ctx != null) MusicDb.get(ContextHolder.ctx).addPlayHistory(s);
+        } catch (Exception ignored) {
+        }
         prepared = false;
+        loading = true;
         if (player != null) {
             try {
                 player.release();
@@ -198,11 +271,21 @@ public class PlayerManager {
             }
             player = null;
         }
-        if (listener != null) listener.onStateChanged();
+        notifyStateChanged();
         initMediaSession();
         updateSessionState();
         updateNotification();
         saveState();
+        // 前台服务保活（Android 12+ 用 startForegroundService）
+        try {
+            Intent si = new Intent(ContextHolder.ctx, MusicService.class);
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                ContextHolder.ctx.startForegroundService(si);
+            } else {
+                ContextHolder.ctx.startService(si);
+            }
+        } catch (Exception ignored) {
+        }
         // 歌词/封面：后台并行加载，不阻塞开播
         new Thread(new Runnable() {
             @Override
@@ -228,15 +311,18 @@ public class PlayerManager {
                         main.post(new Runnable() {
                             @Override
                             public void run() {
+                                if (token != playToken) return;
                                 prepareSource(local);
                             }
                         });
                         return;
                     }
-                    final String url = Api.getPlayUrl(ContextHolder.ctx, s, 320);
+                    final String url = Api.getPlayUrl(ContextHolder.ctx, s, Config.loadCached(ContextHolder.ctx).bitrate);
+                    SongCache.prefetch(ContextHolder.ctx, s, url);
                     main.post(new Runnable() {
                         @Override
                         public void run() {
+                            if (token != playToken) return;
                             prepareSource(url);
                         }
                     });
@@ -245,7 +331,7 @@ public class PlayerManager {
                         @Override
                         public void run() {
                             prepared = false;
-                            if (listener != null) listener.onStateChanged();
+                            notifyStateChanged();
                         }
                     });
                 }
@@ -260,6 +346,8 @@ public class PlayerManager {
             return s.path;
         }
         if (ContextHolder.ctx == null) return null;
+        String cached = SongCache.path(ContextHolder.ctx, s);
+        if (cached != null) return cached;
         try {
             String off = MusicDb.get(ContextHolder.ctx).getOfflinePath(s.id);
             if (off != null && new File(off).exists()) return off;
@@ -270,6 +358,13 @@ public class PlayerManager {
 
     private void prepareSource(String src) {
         try {
+            if (player != null) {
+                try {
+                    player.release();
+                } catch (Exception ignored) {
+                }
+                player = null;
+            }
             player = new MediaPlayer();
             final Context ctx = ContextHolder.ctx;
             if (src.startsWith("http://") || src.startsWith("https://")) {
@@ -285,7 +380,15 @@ public class PlayerManager {
             player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
                 @Override
                 public void onPrepared(MediaPlayer mp) {
+                    if (mp != player) {
+                        try {
+                            mp.release();
+                        } catch (Exception ignored) {
+                        }
+                        return;
+                    }
                     prepared = true;
+                    loading = false;
                     if (restoredPos > 0) {
                         try {
                             mp.seekTo(restoredPos);
@@ -294,10 +397,8 @@ public class PlayerManager {
                         restoredPos = 0;
                     }
                     mp.start();
-                    if (listener != null) {
-                        listener.onStateChanged();
-                        listener.onProgress(0, mp.getDuration());
-                    }
+                    notifyStateChanged();
+                    notifyProgress(0, mp.getDuration());
                     updateSessionState();
                     updateNotification();
                     saveState();
@@ -313,25 +414,61 @@ public class PlayerManager {
                 @Override
                 public boolean onError(MediaPlayer mp, int what, int extra) {
                     prepared = false;
-                    if (listener != null) listener.onStateChanged();
+                    loading = false;
+                    notifyStateChanged();
+                    // 直链过期（长歌/长时间暂停）自动恢复：重新取 URL → 从当前位置续播
+                    final Song s = song;
+                    final int token = playToken;
+                    if (s == null || mp != player) return true;
+                    int resumePos = 0;
+                    try {
+                        resumePos = mp.getCurrentPosition();
+                    } catch (Exception ignored) {
+                    }
+                    final int posAtError = resumePos;
+                    if (posAtError <= 0 && s != song) return true;
+                    new Thread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                if (resolveLocalSource(s) != null) return; // 本地文件出错不恢复
+                                final String url = Api.getPlayUrl(ContextHolder.ctx, s, Config.loadCached(ContextHolder.ctx).bitrate);
+                                if (url == null || url.isEmpty()) return;
+                                main.post(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        // 代际校验：期间没切歌才恢复
+                                        if (token != playToken || song != s) return;
+                                        restoredPos = posAtError;
+                                        prepareSource(url);
+                                    }
+                                });
+                            } catch (Exception ignored) {
+                            }
+                        }
+                    }).start();
                     return true;
                 }
             });
             player.prepareAsync();
         } catch (Exception e) {
             prepared = false;
-            if (listener != null) listener.onStateChanged();
+            loading = false;
+            notifyStateChanged();
         }
     }
 
     private void onTrackEnd() {
+        if (song != null && !"local".equals(song.source)) {
+            SongCache.markFinished(ContextHolder.ctx, song);
+        }
         if (mode == MODE_ONE) {
             seekTo(0);
             try {
                 player.start();
             } catch (Exception ignored) {
             }
-            if (listener != null) listener.onStateChanged();
+            notifyStateChanged();
         } else if (mode == MODE_SHUFFLE && list.size() > 1) {
             int r = index;
             while (r == index) r = (int) (Math.random() * list.size());
@@ -351,7 +488,7 @@ public class PlayerManager {
             else player.start();
         } catch (Exception ignored) {
         }
-        if (listener != null) listener.onStateChanged();
+        notifyStateChanged();
         updateSessionState();
         updateNotification();
         saveState();
@@ -420,6 +557,24 @@ public class PlayerManager {
             public void onSeekTo(long pos) {
                 seekTo((int) pos);
             }
+
+            @Override
+            public void onCustomAction(String action, android.os.Bundle extras) {
+                if ("fav".equals(action)) {
+                    toggleFavorite();
+                } else if ("lyrics".equals(action)) {
+                    Context c = ContextHolder.ctx;
+                    if (c != null) {
+                        try {
+                            Intent i = new Intent(c, PlayerActivity.class);
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                    | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                            c.startActivity(i);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            }
         });
         mediaSession.setActive(true);
     }
@@ -436,11 +591,33 @@ public class PlayerManager {
                             | PlaybackState.ACTION_SEEK_TO)
                     .setState(isPlaying() ? PlaybackState.STATE_PLAYING
                             : PlaybackState.STATE_PAUSED, position(), 1.0f);
+            // Android 13+ 的媒体卡片第 4、5 个按钮只认自定义 action，不看 Notification.Action
+            Context c = ContextHolder.ctx;
+            if (c != null) {
+                // 第三个参数是图标资源 id（不是 Icon 对象）
+                b.addCustomAction(new PlaybackState.CustomAction.Builder(
+                        "fav", "收藏", R.drawable.ic_fav_border).build());
+                b.addCustomAction(new PlaybackState.CustomAction.Builder(
+                        "lyrics", "词", R.drawable.ic_lyrics).build());
+            }
             mediaSession.setPlaybackState(b.build());
 
+            String name0 = song != null && song.name != null ? song.name.trim() : "";
+            String artist0 = song != null && song.artist != null ? song.artist.trim() : "";
+            // 第一行：歌名 - 歌手
+            String titleLine = artist0.isEmpty() ? name0
+                    : (name0.isEmpty() ? artist0 : name0 + " - " + artist0);
+            // 第二行：实时歌词，没歌词时退回歌手
+            String lyricLine = notifLyric != null ? notifLyric.trim() : "";
+            String subLine = lyricLine.isEmpty() ? artist0 : lyricLine;
+            if (subLine.length() > 30) subLine = subLine.substring(0, 30) + "…";
+            if (titleLine.isEmpty()) titleLine = "CiveMusic";
+
             MediaMetadata.Builder md = new MediaMetadata.Builder()
-                    .putString(MediaMetadata.METADATA_KEY_TITLE, song != null ? song.name : "")
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, song != null ? song.artist : "")
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, titleLine)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, subLine)
+                    .putString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE, titleLine)
+                    .putString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE, subLine)
                     .putLong(MediaMetadata.METADATA_KEY_DURATION, duration());
             if (notifCoverBmp != null) {
                 md.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, notifCoverBmp);
@@ -459,6 +636,7 @@ public class PlayerManager {
         if (s == null || ContextHolder.ctx == null) return;
         try {
             String lrc = Api.getLyric(ContextHolder.ctx, s);
+            if (song != s) return; // 快速切歌：旧歌词丢弃
             parseLyric(lrc);
         } catch (Exception ignored) {
         }
@@ -466,7 +644,9 @@ public class PlayerManager {
             String pic = Api.getPicUrl(ContextHolder.ctx, s);
             if (pic != null && !pic.isEmpty()) {
                 byte[] data = Api.getBytes(pic);
-                notifCoverBmp = android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length);
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeByteArray(data, 0, data.length);
+                if (song != s) return; // 快速切歌：旧封面丢弃
+                notifCoverBmp = bmp;
             }
         } catch (Exception ignored) {
         }
@@ -548,60 +728,42 @@ public class PlayerManager {
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP),
                     flags);
 
-            // 收起视图（64dp 内）：封面 + 歌名 + 播放按钮
-            RemoteViews compact = new RemoteViews(ctx.getPackageName(), R.layout.notification_player_compact);
-            compact.setTextViewText(R.id.notifTitleC, song != null ? song.name : "CiveMusic");
-            compact.setTextViewText(R.id.notifArtistC, song != null ? song.artist : "");
-            if (notifCoverBmp != null) {
-                compact.setImageViewBitmap(R.id.notifCoverC, notifCoverBmp);
-            } else {
-                compact.setImageViewResource(R.id.notifCoverC, R.drawable.ic_launcher);
-            }
-            compact.setImageViewResource(R.id.notifToggleC,
-                    isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
-            compact.setOnClickPendingIntent(R.id.notifPrevC, prevPi);
-            compact.setOnClickPendingIntent(R.id.notifToggleC, togglePi);
-            compact.setOnClickPendingIntent(R.id.notifNextC, nextPi);
-
-            // 展开视图：大卡片
-            RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.notification_player);
-            String titleLine = song != null ? (song.name + (song.artist == null || song.artist.isEmpty() ? "" : " · " + song.artist)) : "CiveMusic";
-            rv.setTextViewText(R.id.notifTitle, titleLine);
-            rv.setTextViewText(R.id.notifLyric, notifLyric.isEmpty() ? " " : notifLyric);
-            if (notifCoverBmp != null) {
-                rv.setImageViewBitmap(R.id.notifCover, notifCoverBmp);
-            } else {
-                rv.setImageViewResource(R.id.notifCover, R.drawable.ic_launcher);
-            }
-            rv.setImageViewResource(R.id.notifFav,
-                    isFavorite() ? R.drawable.ic_fav_filled : R.drawable.ic_fav_border);
-            rv.setImageViewResource(R.id.notifToggle,
-                    isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play);
-            rv.setOnClickPendingIntent(R.id.notifFav, favPi);
-            rv.setOnClickPendingIntent(R.id.notifPrev, prevPi);
-            rv.setOnClickPendingIntent(R.id.notifToggle, togglePi);
-            rv.setOnClickPendingIntent(R.id.notifNext, nextPi);
-            rv.setOnClickPendingIntent(R.id.notifLyrics, lyricsPi);
-            int dur = duration();
-            int pos = position();
-            rv.setTextViewText(R.id.notifPos, fmt(pos));
-            rv.setTextViewText(R.id.notifDur, fmt(dur));
-            rv.setProgressBar(R.id.notifProgress, dur > 0 ? dur : 100,
-                    dur > 0 ? pos : 0, false);
-
+            // 系统媒体通知（MediaStyle）：大卡片 + 5 个 action + 系统进度条（网易云同款）
             Notification.Builder b = Build.VERSION.SDK_INT >= 26
                     ? new Notification.Builder(ctx, CHANNEL_ID)
                     : new Notification.Builder(ctx);
+            String name1 = song != null && song.name != null ? song.name.trim() : "";
+            String artist1 = song != null && song.artist != null ? song.artist.trim() : "";
+            String titleLine1 = artist1.isEmpty() ? name1
+                    : (name1.isEmpty() ? artist1 : name1 + " - " + artist1);
+            if (titleLine1.isEmpty()) titleLine1 = "CiveMusic";
+            String lyric1 = notifLyric != null ? notifLyric.trim() : "";
+            String sub = lyric1.isEmpty() ? artist1 : lyric1;
+            if (sub.length() > 30) sub = sub.substring(0, 30) + "…";
             b.setSmallIcon(R.drawable.ic_stat_music)
+                    .setLargeIcon(notifCoverBmp)
+                    .setContentTitle(titleLine1)
+                    .setContentText(sub)
                     .setContentIntent(contentPi)
                     .setOnlyAlertOnce(true)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
                     .setOngoing(isPlaying())
-                    // 收起：我们的紧凑条（封面 + 歌名/歌手 + 上一首/播放/下一首）
-                    .setCustomContentView(compact)
-                    // 展开：大卡片（爱心/词/歌词/进度/5 按钮）
-                    .setCustomBigContentView(rv);
+                    .addAction(R.drawable.ic_fav_border, "收藏", favPi)
+                    .addAction(R.drawable.ic_prev, "上一首", prevPi)
+                    .addAction(isPlaying() ? R.drawable.ic_pause : R.drawable.ic_play,
+                            "播放/暂停", togglePi)
+                    .addAction(R.drawable.ic_next, "下一首", nextPi)
+                    .addAction(R.drawable.ic_lyrics, "歌词", lyricsPi);
+            // 统一走 MediaStyle：Android 13+ 由系统渲染成媒体大卡片（网易云同款）
+            if (mediaSession != null) {
+                b.setStyle(new Notification.MediaStyle()
+                        .setMediaSession(mediaSession.getSessionToken())
+                        .setShowActionsInCompactView(1, 2, 3));
+            }
 
-            nm.notify(NOTIFY_ID, b.build());
+            Notification notif = b.build();
+            lastNotification = notif;
+            nm.notify(NOTIFY_ID, notif);
         } catch (Exception ignored) {
         }
     }
@@ -629,6 +791,7 @@ public class PlayerManager {
                     .putInt("index", index)
                     .putInt("pos", position())
                     .putBoolean("playing", isPlaying())
+                    .putInt("mode", mode)
                     .apply();
         } catch (Exception ignored) {
         }
@@ -652,8 +815,11 @@ public class PlayerManager {
             index = sp.getInt("index", 0);
             if (index < 0 || index >= list.size()) index = 0;
             prepared = false;
+            loading = false;
             restoredPos = sp.getInt("pos", 0);
-            if (listener != null) listener.onStateChanged();
+            int m = sp.getInt("mode", mode);
+            if (m >= 0 && m <= MODE_SHUFFLE) mode = m;
+            notifyStateChanged();
             return true;
         } catch (Exception e) {
             return false;

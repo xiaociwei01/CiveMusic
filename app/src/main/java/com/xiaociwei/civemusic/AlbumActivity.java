@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** 专辑：搜索 / 收藏 / 下载 */
-public class AlbumActivity extends Activity {
+public class AlbumActivity extends BaseActivity {
 
     private final List<MusicDb.Album> albums = new ArrayList<>();
     private AlbumAdapter adapter;
@@ -104,17 +104,14 @@ public class AlbumActivity extends Activity {
 
     private void showAlbumOptions(final MusicDb.Album a) {
         final String[] items = {"查看曲目", "下载整张专辑", "收藏 / 取消收藏"};
-        new AlertDialog.Builder(this)
-                .setTitle(a.name)
-                .setItems(items, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        if (which == 0) viewSongs(a);
-                        else if (which == 1) downloadAlbum(a);
-                        else toggleFavorite(a);
-                    }
-                })
-                .show();
+        RoundedDialog.list(this, a.name, items, new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                if (which == 0) viewSongs(a);
+                else if (which == 1) downloadAlbum(a);
+                else toggleFavorite(a);
+            }
+        }).show();
     }
 
     private void viewSongs(final MusicDb.Album a) {
@@ -128,16 +125,14 @@ public class AlbumActivity extends Activity {
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            new AlertDialog.Builder(AlbumActivity.this)
-                                    .setTitle(a.name + "（" + songs.size() + " 首）")
-                                    .setItems(names, new DialogInterface.OnClickListener() {
+                            RoundedDialog.list(AlbumActivity.this, a.name + "（" + songs.size() + " 首）",
+                                    names, new DialogInterface.OnClickListener() {
                                         @Override
                                         public void onClick(DialogInterface dialog, int which) {
                                             PlayerManager.get().play(songs.get(which), songs, which);
                                             startActivity(new android.content.Intent(AlbumActivity.this, PlayerActivity.class));
                                         }
-                                    })
-                                    .show();
+                                    }).show();
                         }
                     });
                 } catch (final Exception e) {

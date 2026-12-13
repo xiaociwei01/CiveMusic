@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/gMiniBar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_mini"
+    android:elevation="14dp">
+
+    <TextView
+        android:id="@+id/gMiniEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:gravity="center"
+        android:text="暂无播放"
+        android:textColor="?attr/c_muted"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/gMiniRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="9dp"
+        android:paddingBottom="9dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/gMiniCover"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:scaleType="centerCrop"
+            android:background="@drawable/bg_round_small" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/gMiniTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="?attr/c_text"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:singleLine="true"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/gMiniArtist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:textColor="?attr/c_muted"
+                android:textSize="11.5sp"
+                android:singleLine="true"
+                android:ellipsize="end" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/gMiniMode"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/ic_repeat"
+            android:tint="?attr/c_muted"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/btn_mode" />
+
+        <ImageButton
+            android:id="@+id/gMiniPrev"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_prev"
+            android:tint="?attr/c_muted"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/btn_prev" />
+
+        <ImageButton
+            android:id="@+id/gMiniPlay"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="2dp"
+            android:layout_marginEnd="2dp"
+            android:src="@drawable/ic_play"
+            android:tint="?attr/c_text"
+            android:background="@drawable/bg_circle_small"
+            android:contentDescription="@string/btn_play" />
+
+        <ImageButton
+            android:id="@+id/gMiniNext"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_next"
+            android:tint="?attr/c_muted"
+            android:background="@android:color/transparent"
+            android:contentDescription="@string/btn_next" />
+
+        <ImageButton
+            android:id="@+id/gMiniQueue"
+            android:layout_width="30dp"
+            android:layout_height="30dp"
+            android:src="@drawable/ic_list"
+            android:tint="?attr/c_muted"
+            android:background="@android:color/transparent"
+            android:contentDescription="播放列表" />
+    </LinearLayout>
+</LinearLayout>

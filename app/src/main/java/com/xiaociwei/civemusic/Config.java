@@ -19,6 +19,11 @@ public class Config {
     public String aboutTitle = "CiveMusic";
     public String aboutDesc = "";
     public String aboutFooter = "Made by LouFung";
+    // 新增可热更新项
+    public String changelog = "";
+    public int searchCount = 100;
+    public int bitrate = 320;
+    public int historyMax = 5;
 
     private static final String CACHE_PREFS = "config_cache";
 
@@ -34,6 +39,10 @@ public class Config {
             cfg.aboutTitle = sp.getString("aboutTitle", cfg.aboutTitle);
             cfg.aboutDesc = sp.getString("aboutDesc", cfg.aboutDesc);
             cfg.aboutFooter = sp.getString("aboutFooter", cfg.aboutFooter);
+            cfg.changelog = sp.getString("changelog", cfg.changelog);
+            cfg.searchCount = sp.getInt("searchCount", cfg.searchCount);
+            cfg.bitrate = sp.getInt("bitrate", cfg.bitrate);
+            cfg.historyMax = sp.getInt("historyMax", cfg.historyMax);
         } catch (Exception ignored) {
         }
         return cfg;
@@ -58,6 +67,10 @@ public class Config {
             cfg.aboutTitle = o.optString("aboutTitle", cfg.aboutTitle);
             cfg.aboutDesc = o.optString("aboutDesc", cfg.aboutDesc);
             cfg.aboutFooter = o.optString("aboutFooter", cfg.aboutFooter);
+            cfg.changelog = o.optString("changelog", cfg.changelog);
+            cfg.searchCount = o.optInt("searchCount", cfg.searchCount);
+            cfg.bitrate = o.optInt("bitrate", cfg.bitrate);
+            cfg.historyMax = o.optInt("historyMax", cfg.historyMax);
 
             SharedPreferences sp = ctx.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE);
             sp.edit()
@@ -68,6 +81,10 @@ public class Config {
                     .putString("aboutTitle", cfg.aboutTitle)
                     .putString("aboutDesc", cfg.aboutDesc)
                     .putString("aboutFooter", cfg.aboutFooter)
+                    .putString("changelog", cfg.changelog)
+                    .putInt("searchCount", cfg.searchCount)
+                    .putInt("bitrate", cfg.bitrate)
+                    .putInt("historyMax", cfg.historyMax)
                     .apply();
         } catch (Exception ignored) {
             // 服务器不可用：用缓存，不影响使用
