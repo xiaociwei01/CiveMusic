@@ -36,10 +36,8 @@ jobs:
         run: |
           set -e
           mkdir -p out
-          VER="${GITHUB_REF_NAME#v}"
-          if [ -z "$VER" ] || [ "$VER" = "main" ]; then
-            VER="dev"
-          fi
+          VER=$(grep -oP 'versionName\s+"\K[^"]+' app/build.gradle | head -1)
+          if [ -z "$VER" ]; then VER="dev"; fi
           cp app/build/outputs/apk/debug/app-debug.apk "out/CiveMusic-${VER}.apk"
           ls -la out/
 
@@ -59,16 +57,17 @@ jobs:
             ## 🎵 CiveMusic ${{ github.ref_name }}
 
             ### 更新内容
-            - **通知栏**：系统媒体卡 + 小米超级岛（澎湃 OS 4）
-            - **播放**：直链过期自动恢复、快速切歌两行信息不再错配
-            - **底栏**：与播放页/通知栏状态实时同步
-            - **后台**：前台服务保活，切后台不中断
-            - **图标**：白底声波图标 + 状态栏图标
-            - **关于页**：微信同款结构（功能介绍 / 版本更新 / GitHub / MIT）
+            - **单 Activity 架构**：底栏全程固定不动
+            - **底栏左右滑动切歌**（跟手）
+            - **点击底栏展开播放面板**（无白屏）
+            - **搜索历史 / 播放历史**
+            - **存储空间管理**（数据缓存 / 音乐缓存）
+            - **封面缓存 + 列表错位修复**
+            - **完整热更新**：主题色 / 欢迎语 / 搜索提示 / 关于页 / 功能介绍 / 搜索数量 / 音质 / 历史条数 / 下载开关
 
             ### 安装
-            下载下方 `CiveMusic-*.apk` 覆盖安装即可（签名一致，不会丢数据）。
+            下载下方 `CiveMusic-*.apk` 覆盖安装（签名一致，数据保留）。
 
             ### 热更新
-            主题色、欢迎语、关于页文案由服务器 `/app/config.json` 下发，无需重装。
+            改服务器 `/app/config.json` 即可，无需重装。
           files: out/*.apk
